@@ -1,0 +1,353 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loan EMI Calculator</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+.container {
+    max-width: 850px;
+    margin: 40px auto;
+    padding: 25px;
+}
+
+.calculator {
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.07);
+}
+
+h1 {
+    text-align: center;
+    color: #173b70;
+}
+
+.subtitle {
+    text-align: center;
+    color: #64748b;
+    margin-bottom: 30px;
+}
+
+.input-group {
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    background: #174a91;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #10366b;
+}
+
+.results {
+    display: none;
+    margin-top: 30px;
+}
+
+.result-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.result-box {
+    background: #eff6ff;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+.result-box p {
+    color: #64748b;
+    margin: 0 0 10px;
+}
+
+.result-box h2 {
+    color: #174a91;
+    margin: 0;
+    font-size: 22px;
+}
+
+.schedule {
+    margin-top: 30px;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 550px;
+    font-size: 14px;
+}
+
+th, td {
+    padding: 12px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: right;
+}
+
+th:first-child, td:first-child {
+    text-align: center;
+}
+
+th {
+    background: #174a91;
+    color: white;
+}
+
+.note {
+    color: #64748b;
+    font-size: 12px;
+    margin-top: 20px;
+}
+
+@media(max-width: 600px) {
+    .container {
+        margin: 10px auto;
+        padding: 12px;
+    }
+
+    .calculator {
+        padding: 20px;
+    }
+
+    .result-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<div class="calculator">
+
+<h1>Loan EMI Calculator</h1>
+
+<p class="subtitle">
+Calculate your monthly EMI and total loan interest
+</p>
+
+<div class="input-group">
+<label>Loan Amount (₹)</label>
+<input type="number" id="amount"
+placeholder="Example: 1000000" min="1">
+</div>
+
+<div class="input-group">
+<label>Loan Duration (Years)</label>
+<input type="number" id="years"
+placeholder="Example: 5" min="1" step="1">
+</div>
+
+<div class="input-group">
+<label>Annual Interest Rate (%)</label>
+<input type="number" id="rate"
+placeholder="Example: 10" min="0" step="0.01">
+</div>
+
+<button onclick="calculateEMI()">
+Calculate Loan EMI
+</button>
+
+<div class="results" id="results">
+
+<h2>Loan Summary</h2>
+
+<div class="result-grid">
+
+<div class="result-box">
+<p>Monthly EMI</p>
+<h2 id="emi">₹0</h2>
+</div>
+
+<div class="result-box">
+<p>Total Interest</p>
+<h2 id="interest">₹0</h2>
+</div>
+
+<div class="result-box">
+<p>Total Loan Repayment</p>
+<h2 id="total">₹0</h2>
+</div>
+
+<div class="result-box">
+<p>Principal Amount</p>
+<h2 id="principal">₹0</h2>
+</div>
+
+</div>
+
+<div class="schedule">
+<h2>Monthly Repayment Schedule</h2>
+
+<table>
+<thead>
+<tr>
+<th>Month</th>
+<th>EMI</th>
+<th>Principal</th>
+<th>Interest</th>
+<th>Balance</th>
+</tr>
+</thead>
+
+<tbody id="scheduleBody"></tbody>
+</table>
+</div>
+
+<p class="note">
+Note: This calculator uses the monthly reducing
+balance method. Actual bank EMI may vary due to
+fees, rate changes and rounding.
+</p>
+
+</div>
+</div>
+</div>
+
+<script>
+
+function formatRupees(value) {
+    return "₹" + value.toLocaleString("en-IN", {
+        maximumFractionDigits: 2,
+        minimumFractionDigits: 2
+    });
+}
+
+function calculateEMI() {
+
+    const principal = Number(
+        document.getElementById("amount").value
+    );
+
+    const years = Number(
+        document.getElementById("years").value
+    );
+
+    const annualRate = Number(
+        document.getElementById("rate").value
+    );
+
+    if (
+        !Number.isFinite(principal) ||
+        !Number.isFinite(years) ||
+        !Number.isFinite(annualRate) ||
+        principal <= 0 ||
+        years <= 0 ||
+        !Number.isInteger(years) ||
+        annualRate < 0
+    ) {
+        alert("Please enter a valid loan amount, whole number of years and non-negative interest rate.");
+        return;
+    }
+
+    const months = years * 12;
+
+    const monthlyRate = annualRate / 12 / 100;
+
+    let emi;
+
+    if (monthlyRate === 0) {
+        emi = principal / months;
+    } else {
+        emi = principal * monthlyRate *
+        Math.pow(1 + monthlyRate, months) /
+        (Math.pow(1 + monthlyRate, months) - 1);
+    }
+
+    const totalPayment = emi * months;
+    const totalInterest = totalPayment - principal;
+
+    document.getElementById("emi").textContent =
+        formatRupees(emi);
+
+    document.getElementById("interest").textContent =
+        formatRupees(totalInterest);
+
+    document.getElementById("total").textContent =
+        formatRupees(totalPayment);
+
+    document.getElementById("principal").textContent =
+        formatRupees(principal);
+
+    // Generate repayment schedule
+
+    let balance = principal;
+    let scheduleHTML = "";
+
+    for (let month = 1; month <= months; month++) {
+
+        const interestPart = balance * monthlyRate;
+
+        let principalPart = emi - interestPart;
+
+        let actualEMI = emi;
+
+        // Adjust the final payment for rounding
+        if (month === months) {
+            principalPart = balance;
+            actualEMI = principalPart + interestPart;
+        }
+
+        balance = Math.max(0, balance - principalPart);
+
+        scheduleHTML += `
+        <tr>
+            <td>${month}</td>
+            <td>${formatRupees(actualEMI)}</td>
+            <td>${formatRupees(principalPart)}</td>
+            <td>${formatRupees(interestPart)}</td>
+            <td>${formatRupees(balance)}</td>
+        </tr>
+        `;
+    }
+
+    document.getElementById("scheduleBody").innerHTML =
+        scheduleHTML;
+
+    document.getElementById("results").style.display = "block";
+
+}
+
+</script>
+
+</body>
+</html>
