@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Loan EMI Calculator</title>
+<title>Financial Calculator</title>
 
 <style>
 * {
@@ -18,112 +18,162 @@ body {
     color: #1e293b;
 }
 
-.container {
-    max-width: 850px;
-    margin: 40px auto;
-    padding: 25px;
-}
-
-.calculator {
-    background: white;
-    padding: 30px;
-    border-radius: 15px;
-    box-shadow: 0 5px 25px rgba(0,0,0,0.07);
-}
-
-h1 {
+header {
+    background: #173b70;
+    color: white;
+    padding: 25px 15px;
     text-align: center;
+}
+
+header h1 {
+    margin: 0 0 8px;
+}
+
+header p {
+    margin: 0;
+    color: #dbeafe;
+}
+
+.container {
+    max-width: 950px;
+    margin: 30px auto;
+    padding: 15px;
+}
+
+.card {
+    background: white;
+    border-radius: 15px;
+    padding: 25px;
+    box-shadow: 0 5px 20px rgba(0,0,0,.06);
+}
+
+.tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.tab {
+    padding: 14px 5px;
+    border: none;
+    background: #e2e8f0;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    color: #334155;
+}
+
+.tab.active {
+    background: #174a91;
+    color: white;
+}
+
+.panel {
+    display: none;
+}
+
+.panel.active {
+    display: block;
+}
+
+h2 {
     color: #173b70;
 }
 
-.subtitle {
-    text-align: center;
-    color: #64748b;
-    margin-bottom: 30px;
-}
-
-.input-group {
-    margin-bottom: 20px;
+.field {
+    margin-bottom: 18px;
 }
 
 label {
     display: block;
-    font-weight: bold;
     margin-bottom: 8px;
+    font-weight: bold;
 }
 
-input {
+input, select {
     width: 100%;
     padding: 13px;
     border: 1px solid #cbd5e1;
     border-radius: 8px;
     font-size: 16px;
+    background: white;
 }
 
-button {
+button.calculate {
     width: 100%;
     padding: 15px;
+    border: none;
     background: #174a91;
     color: white;
-    border: none;
-    border-radius: 8px;
-    font-size: 17px;
+    font-size: 16px;
     font-weight: bold;
+    border-radius: 8px;
     cursor: pointer;
 }
 
-button:hover {
+button.calculate:hover {
     background: #10366b;
 }
 
 .results {
     display: none;
-    margin-top: 30px;
+    margin-top: 25px;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 20px;
 }
 
 .result-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 15px;
+    gap: 12px;
 }
 
 .result-box {
+    padding: 18px;
     background: #eff6ff;
-    padding: 20px;
     border-radius: 10px;
 }
 
 .result-box p {
+    margin: 0 0 8px;
     color: #64748b;
-    margin: 0 0 10px;
+    font-size: 14px;
 }
 
-.result-box h2 {
-    color: #174a91;
+.result-box h3 {
     margin: 0;
-    font-size: 22px;
+    color: #174a91;
+    font-size: 21px;
+    overflow-wrap: anywhere;
+}
+
+.full {
+    grid-column: 1 / -1;
+}
+
+.note {
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 18px;
 }
 
 .schedule {
-    margin-top: 30px;
+    margin-top: 25px;
     overflow-x: auto;
 }
 
 table {
     width: 100%;
-    border-collapse: collapse;
     min-width: 550px;
-    font-size: 14px;
+    border-collapse: collapse;
 }
 
 th, td {
-    padding: 12px;
+    padding: 11px;
     border-bottom: 1px solid #e2e8f0;
     text-align: right;
-}
-
-th:first-child, td:first-child {
-    text-align: center;
 }
 
 th {
@@ -131,24 +181,25 @@ th {
     color: white;
 }
 
-.note {
-    color: #64748b;
-    font-size: 12px;
-    margin-top: 20px;
+th:first-child, td:first-child {
+    text-align: center;
 }
 
-@media(max-width: 600px) {
-    .container {
-        margin: 10px auto;
-        padding: 12px;
-    }
-
-    .calculator {
-        padding: 20px;
+@media(max-width: 650px) {
+    .tabs {
+        grid-template-columns: repeat(2, 1fr);
     }
 
     .result-grid {
         grid-template-columns: 1fr;
+    }
+
+    .full {
+        grid-column: auto;
+    }
+
+    .card {
+        padding: 17px;
     }
 }
 </style>
@@ -156,68 +207,68 @@ th {
 
 <body>
 
+<header>
+    <h1>Financial Calculator</h1>
+    <p>Loans and Insurance Planning Calculator</p>
+</header>
+
 <div class="container">
-<div class="calculator">
+<div class="card">
 
-<h1>Loan EMI Calculator</h1>
+<div class="tabs">
+    <button class="tab active" onclick="showTab('loan',this)">Loan EMI</button>
+    <button class="tab" onclick="showTab('life',this)">Life Insurance</button>
+    <button class="tab" onclick="showTab('term',this)">Term Insurance</button>
+    <button class="tab" onclick="showTab('health',this)">Health Insurance</button>
+</div>
 
-<p class="subtitle">
-Calculate your monthly EMI and total loan interest
-</p>
+<!-- LOAN CALCULATOR -->
 
-<div class="input-group">
+<section id="loan" class="panel active">
+
+<h2>Loan EMI Calculator</h2>
+
+<div class="field">
 <label>Loan Amount (₹)</label>
-<input type="number" id="amount"
-placeholder="Example: 1000000" min="1">
+<input type="number" id="loanAmount" min="1" placeholder="Enter loan amount">
 </div>
 
-<div class="input-group">
+<div class="field">
 <label>Loan Duration (Years)</label>
-<input type="number" id="years"
-placeholder="Example: 5" min="1" step="1">
+<input type="number" id="loanYears" min="1" step="1" placeholder="Enter years">
 </div>
 
-<div class="input-group">
+<div class="field">
 <label>Annual Interest Rate (%)</label>
-<input type="number" id="rate"
-placeholder="Example: 10" min="0" step="0.01">
+<input type="number" id="loanRate" min="0" step="0.01" placeholder="Enter interest rate">
 </div>
 
-<button onclick="calculateEMI()">
-Calculate Loan EMI
-</button>
+<button class="calculate" onclick="calculateLoan()">Calculate EMI</button>
 
-<div class="results" id="results">
-
+<div class="results" id="loanResults">
 <h2>Loan Summary</h2>
 
 <div class="result-grid">
-
-<div class="result-box">
-<p>Monthly EMI</p>
-<h2 id="emi">₹0</h2>
-</div>
-
-<div class="result-box">
-<p>Total Interest</p>
-<h2 id="interest">₹0</h2>
-</div>
-
-<div class="result-box">
-<p>Total Loan Repayment</p>
-<h2 id="total">₹0</h2>
-</div>
-
-<div class="result-box">
-<p>Principal Amount</p>
-<h2 id="principal">₹0</h2>
-</div>
-
+    <div class="result-box">
+        <p>Monthly EMI</p>
+        <h3 id="loanEMI"></h3>
+    </div>
+    <div class="result-box">
+        <p>Total Interest</p>
+        <h3 id="loanInterest"></h3>
+    </div>
+    <div class="result-box">
+        <p>Total Repayment</p>
+        <h3 id="loanTotal"></h3>
+    </div>
+    <div class="result-box">
+        <p>Principal Amount</p>
+        <h3 id="loanPrincipal"></h3>
+    </div>
 </div>
 
 <div class="schedule">
 <h2>Monthly Repayment Schedule</h2>
-
 <table>
 <thead>
 <tr>
@@ -228,123 +279,406 @@ Calculate Loan EMI
 <th>Balance</th>
 </tr>
 </thead>
-
-<tbody id="scheduleBody"></tbody>
+<tbody id="loanSchedule"></tbody>
 </table>
 </div>
+</div>
+</section>
+
+
+<!-- LIFE INSURANCE -->
+
+<section id="life" class="panel">
+
+<h2>Life Insurance Calculator</h2>
+
+<div class="field">
+<label>Life Insurance Cover / Sum Assured (₹)</label>
+<input type="number" id="lifeCover" min="0" placeholder="Enter sum assured">
+</div>
+
+<div class="field">
+<label>Policy Duration (Years)</label>
+<input type="number" id="lifeYears" min="1" step="1" placeholder="Enter policy duration">
+</div>
+
+<div class="field">
+<label>Premium Amount (₹)</label>
+<input type="number" id="lifePremium" min="0" placeholder="Enter premium">
+</div>
+
+<div class="field">
+<label>Payment Frequency</label>
+<select id="lifeFrequency">
+<option value="monthly">Monthly</option>
+<option value="yearly">Yearly</option>
+</select>
+</div>
+
+<div class="field">
+<label>Expected Maturity Amount (₹) - Optional</label>
+<input type="number" id="lifeMaturity" min="0" placeholder="Enter expected maturity amount">
+</div>
+
+<button class="calculate" onclick="calculateInsurance('life')">
+Calculate Life Insurance
+</button>
+
+<div class="results" id="lifeResults">
+<h2>Life Insurance Summary</h2>
+<div class="result-grid">
+    <div class="result-box">
+        <p>Insurance Cover</p>
+        <h3 id="lifeCoverResult"></h3>
+    </div>
+    <div class="result-box">
+        <p>Premium Per Payment</p>
+        <h3 id="lifePaymentResult"></h3>
+    </div>
+    <div class="result-box">
+        <p>Annual Premium</p>
+        <h3 id="lifeAnnualResult"></h3>
+    </div>
+    <div class="result-box">
+        <p>Total Premium Paid</p>
+        <h3 id="lifeTotalResult"></h3>
+    </div>
+    <div class="result-box full">
+        <p>Expected Maturity Amount</p>
+        <h3 id="lifeMaturityResult"></h3>
+    </div>
+</div>
+<p class="note" id="lifeNote"></p>
+</div>
+</section>
+
+
+<!-- TERM INSURANCE -->
+
+<section id="term" class="panel">
+
+<h2>Term Insurance Calculator</h2>
+
+<div class="field">
+<label>Term Insurance Cover (₹)</label>
+<input type="number" id="termCover" min="1" placeholder="Example: 10000000">
+</div>
+
+<div class="field">
+<label>Policy Duration (Years)</label>
+<input type="number" id="termYears" min="1" step="1" placeholder="Enter policy duration">
+</div>
+
+<div class="field">
+<label>Premium Amount (₹)</label>
+<input type="number" id="termPremium" min="0" placeholder="Enter premium">
+</div>
+
+<div class="field">
+<label>Payment Frequency</label>
+<select id="termFrequency">
+<option value="monthly">Monthly</option>
+<option value="yearly">Yearly</option>
+</select>
+</div>
+
+<button class="calculate" onclick="calculateInsurance('term')">
+Calculate Term Insurance
+</button>
+
+<div class="results" id="termResults">
+<h2>Term Insurance Summary</h2>
+<div class="result-grid">
+    <div class="result-box">
+        <p>Insurance Cover</p>
+        <h3 id="termCoverResult"></h3>
+    </div>
+    <div class="result-box">
+        <p>Premium Per Payment</p>
+        <h3 id="termPaymentResult"></h3>
+    </div>
+    <div class="result-box">
+        <p>Annual Premium</p>
+        <h3 id="termAnnualResult"></h3>
+    </div>
+    <div class="result-box">
+        <p>Total Premium Paid</p>
+        <h3 id="termTotalResult"></h3>
+    </div>
+</div>
+<p class="note">
+Term insurance provides life cover for the selected policy period.
+Maturity benefits depend on the specific plan. This calculator does
+not assume a maturity payout.
+</p>
+</div>
+</section>
+
+
+<!-- HEALTH INSURANCE -->
+
+<section id="health" class="panel">
+
+<h2>Health Insurance Calculator</h2>
+
+<div class="field">
+<label>Health Insurance Cover (₹)</label>
+<input type="number" id="healthCover" min="1" placeholder="Example: 1000000">
+</div>
+
+<div class="field">
+<label>Number of Insured Family Members</label>
+<input type="number" id="healthMembers" min="1" step="1" placeholder="Enter family members">
+</div>
+
+<div class="field">
+<label>Policy Duration (Years)</label>
+<input type="number" id="healthYears" min="1" step="1" placeholder="Enter years">
+</div>
+
+<div class="field">
+<label>Premium Amount (₹)</label>
+<input type="number" id="healthPremium" min="0" placeholder="Enter premium">
+</div>
+
+<div class="field">
+<label>Payment Frequency</label>
+<select id="healthFrequency">
+<option value="yearly">Yearly</option>
+<option value="monthly">Monthly</option>
+</select>
+</div>
+
+<button class="calculate" onclick="calculateInsurance('health')">
+Calculate Health Insurance
+</button>
+
+<div class="results" id="healthResults">
+<h2>Health Insurance Summary</h2>
+<div class="result-grid">
+    <div class="result-box">
+        <p>Health Insurance Cover</p>
+        <h3 id="healthCoverResult"></h3>
+    </div>
+    <div class="result-box">
+        <p>Family Members Covered</p>
+        <h3 id="healthMembersResult"></h3>
+    </div>
+    <div class="result-box">
+        <p>Premium Per Payment</p>
+        <h3 id="healthPaymentResult"></h3>
+    </div>
+    <div class="result-box">
+        <p>Annual Premium</p>
+        <h3 id="healthAnnualResult"></h3>
+    </div>
+    <div class="result-box full">
+        <p>Total Premium Projection</p>
+        <h3 id="healthTotalResult"></h3>
+    </div>
+</div>
+<p class="note">
+Total premium projection assumes the entered premium remains unchanged
+throughout the selected duration. Actual renewal premiums may change.
+</p>
+</div>
+</section>
 
 <p class="note">
-Note: This calculator uses the monthly reducing
-balance method. Actual bank EMI may vary due to
-fees, rate changes and rounding.
+All calculations are estimates. Insurance benefits, exclusions, taxes,
+payment modes and policy conditions are governed by the actual policy
+document.
 </p>
 
-</div>
 </div>
 </div>
 
 <script>
 
-function formatRupees(value) {
+// FORMAT INDIAN RUPEES
+
+function money(value) {
     return "₹" + value.toLocaleString("en-IN", {
-        maximumFractionDigits: 2,
-        minimumFractionDigits: 2
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
     });
 }
 
-function calculateEMI() {
 
-    const principal = Number(
-        document.getElementById("amount").value
-    );
+// SWITCH CALCULATORS
 
-    const years = Number(
-        document.getElementById("years").value
-    );
+function showTab(tabName, button) {
 
-    const annualRate = Number(
-        document.getElementById("rate").value
-    );
+    document.querySelectorAll(".panel").forEach(panel => {
+        panel.classList.remove("active");
+    });
+
+    document.querySelectorAll(".tab").forEach(tab => {
+        tab.classList.remove("active");
+    });
+
+    document.getElementById(tabName).classList.add("active");
+    button.classList.add("active");
+}
+
+
+// VALIDATE INPUTS
+
+function getNumber(id) {
+    return Number(document.getElementById(id).value);
+}
+
+function validPositive(value) {
+    return Number.isFinite(value) && value > 0;
+}
+
+function validNonNegative(value) {
+    return Number.isFinite(value) && value >= 0;
+}
+
+
+// LOAN EMI CALCULATOR
+
+function calculateLoan() {
+
+    const principal = getNumber("loanAmount");
+    const years = getNumber("loanYears");
+    const rate = getNumber("loanRate");
 
     if (
-        !Number.isFinite(principal) ||
-        !Number.isFinite(years) ||
-        !Number.isFinite(annualRate) ||
-        principal <= 0 ||
-        years <= 0 ||
+        !validPositive(principal) ||
         !Number.isInteger(years) ||
-        annualRate < 0
+        !validPositive(years) ||
+        !validNonNegative(rate) ||
+        years > 100
     ) {
-        alert("Please enter a valid loan amount, whole number of years and non-negative interest rate.");
+        alert("Please enter valid loan details.");
         return;
     }
 
     const months = years * 12;
+    const monthlyRate = rate / 1200;
 
-    const monthlyRate = annualRate / 12 / 100;
-
-    let emi;
-
-    if (monthlyRate === 0) {
-        emi = principal / months;
-    } else {
-        emi = principal * monthlyRate *
+    const emi = monthlyRate === 0
+        ? principal / months
+        : principal * monthlyRate *
         Math.pow(1 + monthlyRate, months) /
         (Math.pow(1 + monthlyRate, months) - 1);
-    }
 
-    const totalPayment = emi * months;
-    const totalInterest = totalPayment - principal;
+    const total = emi * months;
+    const interest = total - principal;
 
-    document.getElementById("emi").textContent =
-        formatRupees(emi);
-
-    document.getElementById("interest").textContent =
-        formatRupees(totalInterest);
-
-    document.getElementById("total").textContent =
-        formatRupees(totalPayment);
-
-    document.getElementById("principal").textContent =
-        formatRupees(principal);
-
-    // Generate repayment schedule
+    document.getElementById("loanEMI").textContent = money(emi);
+    document.getElementById("loanInterest").textContent = money(interest);
+    document.getElementById("loanTotal").textContent = money(total);
+    document.getElementById("loanPrincipal").textContent = money(principal);
 
     let balance = principal;
-    let scheduleHTML = "";
+    let html = "";
 
-    for (let month = 1; month <= months; month++) {
+    for (let i = 1; i <= months; i++) {
 
         const interestPart = balance * monthlyRate;
-
         let principalPart = emi - interestPart;
+        let payment = emi;
 
-        let actualEMI = emi;
-
-        // Adjust the final payment for rounding
-        if (month === months) {
+        if (i === months) {
             principalPart = balance;
-            actualEMI = principalPart + interestPart;
+            payment = principalPart + interestPart;
         }
 
         balance = Math.max(0, balance - principalPart);
 
-        scheduleHTML += `
+        html += `
         <tr>
-            <td>${month}</td>
-            <td>${formatRupees(actualEMI)}</td>
-            <td>${formatRupees(principalPart)}</td>
-            <td>${formatRupees(interestPart)}</td>
-            <td>${formatRupees(balance)}</td>
-        </tr>
-        `;
+            <td>${i}</td>
+            <td>${money(payment)}</td>
+            <td>${money(principalPart)}</td>
+            <td>${money(interestPart)}</td>
+            <td>${money(balance)}</td>
+        </tr>`;
     }
 
-    document.getElementById("scheduleBody").innerHTML =
-        scheduleHTML;
+    document.getElementById("loanSchedule").innerHTML = html;
+    document.getElementById("loanResults").style.display = "block";
+}
 
-    document.getElementById("results").style.display = "block";
 
+// LIFE, TERM AND HEALTH INSURANCE CALCULATORS
+
+function calculateInsurance(type) {
+
+    const cover = getNumber(type + "Cover");
+    const years = getNumber(type + "Years");
+    const premium = getNumber(type + "Premium");
+    const frequency = document.getElementById(type + "Frequency").value;
+
+    if (
+        !validPositive(cover) ||
+        !Number.isInteger(years) ||
+        !validPositive(years) ||
+        years > 100 ||
+        !validNonNegative(premium)
+    ) {
+        alert("Please enter valid insurance details.");
+        return;
+    }
+
+    let members = 1;
+
+    if (type === "health") {
+        members = getNumber("healthMembers");
+
+        if (!Number.isInteger(members) || !validPositive(members)) {
+            alert("Please enter a valid number of family members.");
+            return;
+        }
+    }
+
+    const paymentsPerYear = frequency === "monthly" ? 12 : 1;
+
+    const annualPremium = premium * paymentsPerYear;
+
+    const totalPayments = years * paymentsPerYear;
+
+    const totalPremium = premium * totalPayments;
+
+    document.getElementById(type + "CoverResult").textContent =
+        money(cover);
+
+    document.getElementById(type + "PaymentResult").textContent =
+        money(premium) + (frequency === "monthly" ? " / month" : " / year");
+
+    document.getElementById(type + "AnnualResult").textContent =
+        money(annualPremium);
+
+    document.getElementById(type + "TotalResult").textContent =
+        money(totalPremium);
+
+    if (type === "health") {
+        document.getElementById("healthMembersResult").textContent =
+            members;
+    }
+
+    if (type === "life") {
+
+        const maturity = getNumber("lifeMaturity");
+
+        if (!validNonNegative(maturity)) {
+            alert("Please enter a valid maturity amount.");
+            return;
+        }
+
+        document.getElementById("lifeMaturityResult").textContent =
+            money(maturity);
+
+        document.getElementById("lifeNote").textContent =
+            "Difference between entered maturity amount and total premiums: " +
+            money(maturity - totalPremium) +
+            ". This is not a guaranteed investment return or yield.";
+    }
+
+    document.getElementById(type + "Results").style.display = "block";
 }
 
 </script>
