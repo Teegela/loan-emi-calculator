@@ -1,687 +1,345 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Financial Calculator</title>
-
+<title>FinSmart | Financial Planning Suite</title>
+<meta name="description" content="FinSmart financial, loan, investment and insurance calculators.">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <style>
-* {
-    box-sizing: border-box;
-}
-
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: #f1f5f9;
-    color: #1e293b;
-}
-
-header {
-    background: #173b70;
-    color: white;
-    padding: 25px 15px;
-    text-align: center;
-}
-
-header h1 {
-    margin: 0 0 8px;
-}
-
-header p {
-    margin: 0;
-    color: #dbeafe;
-}
-
-.container {
-    max-width: 950px;
-    margin: 30px auto;
-    padding: 15px;
-}
-
-.card {
-    background: white;
-    border-radius: 15px;
-    padding: 25px;
-    box-shadow: 0 5px 20px rgba(0,0,0,.06);
-}
-
-.tabs {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
-    margin-bottom: 20px;
-}
-
-.tab {
-    padding: 14px 5px;
-    border: none;
-    background: #e2e8f0;
-    border-radius: 8px;
-    cursor: pointer;
-    font-weight: bold;
-    color: #334155;
-}
-
-.tab.active {
-    background: #174a91;
-    color: white;
-}
-
-.panel {
-    display: none;
-}
-
-.panel.active {
-    display: block;
-}
-
-h2 {
-    color: #173b70;
-}
-
-.field {
-    margin-bottom: 18px;
-}
-
-label {
-    display: block;
-    margin-bottom: 8px;
-    font-weight: bold;
-}
-
-input, select {
-    width: 100%;
-    padding: 13px;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    font-size: 16px;
-    background: white;
-}
-
-button.calculate {
-    width: 100%;
-    padding: 15px;
-    border: none;
-    background: #174a91;
-    color: white;
-    font-size: 16px;
-    font-weight: bold;
-    border-radius: 8px;
-    cursor: pointer;
-}
-
-button.calculate:hover {
-    background: #10366b;
-}
-
-.results {
-    display: none;
-    margin-top: 25px;
-    border-top: 1px solid #e2e8f0;
-    padding-top: 20px;
-}
-
-.result-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-}
-
-.result-box {
-    padding: 18px;
-    background: #eff6ff;
-    border-radius: 10px;
-}
-
-.result-box p {
-    margin: 0 0 8px;
-    color: #64748b;
-    font-size: 14px;
-}
-
-.result-box h3 {
-    margin: 0;
-    color: #174a91;
-    font-size: 21px;
-    overflow-wrap: anywhere;
-}
-
-.full {
-    grid-column: 1 / -1;
-}
-
-.note {
-    color: #64748b;
-    font-size: 12px;
-    line-height: 1.6;
-    margin-top: 18px;
-}
-
-.schedule {
-    margin-top: 25px;
-    overflow-x: auto;
-}
-
-table {
-    width: 100%;
-    min-width: 550px;
-    border-collapse: collapse;
-}
-
-th, td {
-    padding: 11px;
-    border-bottom: 1px solid #e2e8f0;
-    text-align: right;
-}
-
-th {
-    background: #174a91;
-    color: white;
-}
-
-th:first-child, td:first-child {
-    text-align: center;
-}
-
-@media(max-width: 650px) {
-    .tabs {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-    .result-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .full {
-        grid-column: auto;
-    }
-
-    .card {
-        padding: 17px;
-    }
-}
+:root{--bg:#f3f6fb;--surface:#fff;--surface2:#f7f9fc;--text:#17243a;--muted:#718096;--line:#e4eaf2;--blue:#2457a6;--blue2:#eaf1ff;--green:#12805c;--red:#b93838;--shadow:0 8px 28px rgba(31,52,85,.07)}
+[data-theme="dark"]{--bg:#101827;--surface:#182438;--surface2:#202f46;--text:#edf3fc;--muted:#a7b4c7;--line:#30415b;--blue:#8eb7ff;--blue2:#263b5c;--green:#55c99c;--red:#ff8e8e;--shadow:0 8px 28px rgba(0,0,0,.2)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,Arial,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+.sidebar{background:var(--surface);border-right:1px solid var(--line);padding:24px 16px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 10px 25px}.brandmark{width:39px;height:39px;border-radius:12px;background:linear-gradient(135deg,#2457a6,#53a2e8);display:grid;place-items:center;color:white;font-weight:800;font-size:20px}.brand strong{font-size:20px;letter-spacing:-.5px}.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:1.4px}
+.navlabel{font-size:10px;letter-spacing:1.5px;color:var(--muted);font-weight:800;padding:12px 12px 7px}.nav button{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;margin:3px 0;border:0;border-radius:9px;background:transparent;color:var(--muted);text-align:left;font-weight:600}.nav button:hover,.nav button.active{background:var(--blue2);color:var(--blue)}.nav .ico{width:20px;text-align:center;font-size:17px}
+.main{min-width:0}.topbar{height:76px;background:var(--surface);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px;position:sticky;top:0;z-index:5}.topbar small{color:var(--muted)}.top-actions{display:flex;gap:9px}.iconbtn,.secondary{border:1px solid var(--line);background:var(--surface);color:var(--text);padding:9px 12px;border-radius:9px}
+.content{max-width:1200px;margin:auto;padding:30px 34px 55px}.pagehead{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:24px}.eyebrow{color:var(--blue);font-size:11px;letter-spacing:1.5px;font-weight:800}.pagehead h1{font-size:28px;letter-spacing:-.8px;margin:4px 0}.pagehead p{margin:0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}.card{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:20px;box-shadow:var(--shadow);min-width:0}.span-12{grid-column:span 12}.span-8{grid-column:span 8}.span-6{grid-column:span 6}.span-4{grid-column:span 4}.span-3{grid-column:span 3}
+.metric{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.metric .label{font-size:12px;color:var(--muted);font-weight:600}.metric .value{font-size:24px;font-weight:800;letter-spacing:-.6px;margin-top:5px;overflow-wrap:anywhere}.metric .symbol{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:var(--blue2);color:var(--blue);font-size:18px}
+.card h2{font-size:17px;margin:0 0 15px}.card h3{font-size:14px;margin:0 0 12px}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{min-width:0}.field.full{grid-column:1/-1}label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px}input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--text);outline:none}input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue2)}
+.btn{border:0;border-radius:9px;padding:11px 16px;background:var(--blue);color:white;font-weight:700}.btn:hover{filter:brightness(1.08)}.btn.secondary{background:var(--surface);color:var(--text);border:1px solid var(--line)}.btnrow{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+.resultgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.result{background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:13px}.result small{display:block;color:var(--muted);font-size:11px;font-weight:700}.result strong{display:block;font-size:19px;margin-top:4px;overflow-wrap:anywhere}.result.primary{background:var(--blue2);border-color:transparent}.result.primary strong{color:var(--blue)}
+.note{font-size:12px;color:var(--muted);line-height:1.6;margin:14px 0 0}.hidden{display:none!important}.view{display:none}.view.active{display:block}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}th,td{padding:10px 11px;border-bottom:1px solid var(--line);text-align:right}th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px}th:first-child,td:first-child{text-align:left}
+.history-item{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.history-item:last-child{border:0}.history-item small{display:block;color:var(--muted)}
+.chartbox{height:280px;position:relative}.pill{display:inline-block;background:var(--blue2);color:var(--blue);padding:4px 8px;border-radius:30px;font-size:11px;font-weight:700}
+.alert{padding:12px 14px;background:var(--surface2);border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:12px;margin-top:14px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+@media(max-width:900px){.app{grid-template-columns:1fr}.sidebar{height:auto;position:relative;padding:12px}.brand{padding:5px 8px 12px}.nav{display:flex;overflow-x:auto;gap:5px}.navlabel{display:none}.nav button{width:auto;white-space:nowrap;padding:9px}.topbar{position:relative;padding:0 18px}.content{padding:22px 18px}.span-8,.span-6,.span-4,.span-3{grid-column:span 6}}
+@media(max-width:580px){.span-8,.span-6,.span-4,.span-3{grid-column:span 12}.formgrid,.resultgrid{grid-template-columns:1fr}.pagehead h1{font-size:23px}.topbar{height:60px}.content{padding:18px 12px}.card{padding:16px}}
+@media print{.sidebar,.topbar,.btnrow,.nav{display:none!important}.app{display:block}.content{padding:0;max-width:none}.card{box-shadow:none;break-inside:avoid}.view{display:none!important}.view.active{display:block!important}body{background:white;color:#111}}
 </style>
 </head>
-
 <body>
+<div class="app">
+<aside class="sidebar">
+ <div class="brand"><div class="brandmark">F</div><div><strong>FinSmart</strong><small>FINANCIAL PLANNING</small></div></div>
+ <div class="navlabel">WORKSPACE</div>
+ <nav class="nav" id="nav">
+  <button class="active" data-view="dashboard"><span class="ico">▦</span>Dashboard</button>
+  <button data-view="loan"><span class="ico">⌂</span>Loan EMI</button>
+  <button data-view="life"><span class="ico">♡</span>Life Insurance</button>
+  <button data-view="term"><span class="ico">♧</span>Term Insurance</button>
+  <button data-view="health"><span class="ico">✚</span>Health Insurance</button>
+  <button data-view="sip"><span class="ico">↗</span>SIP Calculator</button>
+  <button data-view="fd"><span class="ico">▣</span>Fixed Deposit</button>
+  <button data-view="retirement"><span class="ico">◷</span>Retirement</button>
+  <button data-view="tax"><span class="ico">₹</span>Income Tax</button>
+  <div class="navlabel">TOOLS</div>
+  <button data-view="gst"><span class="ico">%</span>GST Calculator</button>
+  <button data-view="inflation"><span class="ico">⌁</span>Inflation</button>
+  <button data-view="reports"><span class="ico">▤</span>Reports & History</button>
+ </nav>
+</aside>
+<main class="main">
+ <div class="topbar"><div><strong id="topTitle">Dashboard</strong><br><small>Plan smarter. Understand your money.</small></div><div class="top-actions"><button class="iconbtn" id="themeBtn" title="Toggle theme">☾ Theme</button><button class="iconbtn" onclick="window.print()">⎙ Print</button></div></div>
+ <div class="content">
+  <section class="view active" id="view-dashboard">
+   <div class="pagehead"><div><div class="eyebrow">FINANCIAL OVERVIEW</div><h1>Your financial dashboard</h1><p>Explore calculators and plan your financial decisions.</p></div><span class="pill">INR • India</span></div>
+   <div class="grid">
+    <div class="card span-3"><div class="metric"><div><div class="label">Calculators</div><div class="value">10</div></div><div class="symbol">▦</div></div></div>
+    <div class="card span-3"><div class="metric"><div><div class="label">Saved calculations</div><div class="value" id="dashHistory">0</div></div><div class="symbol">▤</div></div></div>
+    <div class="card span-3"><div class="metric"><div><div class="label">Reports</div><div class="value">PDF / XLSX</div></div><div class="symbol">⇩</div></div></div>
+    <div class="card span-3"><div class="metric"><div><div class="label">Currency</div><div class="value">₹ INR</div></div><div class="symbol">₹</div></div></div>
+    <div class="card span-8"><h2>Choose a calculator</h2><div class="grid" style="gap:10px">
+     <div class="card span-4" style="box-shadow:none;cursor:pointer" onclick="go('loan')"><b>⌂ Loan EMI</b><p class="note">EMI, interest and repayment schedule</p></div>
+     <div class="card span-4" style="box-shadow:none;cursor:pointer" onclick="go('life')"><b>♡ Life insurance</b><p class="note">Cover needs and premium totals</p></div>
+     <div class="card span-4" style="box-shadow:none;cursor:pointer" onclick="go('term')"><b>♧ Term insurance</b><p class="note">Term cover and premium comparison</p></div>
+     <div class="card span-4" style="box-shadow:none;cursor:pointer" onclick="go('health')"><b>✚ Health insurance</b><p class="note">Individual and family cover</p></div>
+     <div class="card span-4" style="box-shadow:none;cursor:pointer" onclick="go('sip')"><b>↗ SIP</b><p class="note">Monthly investment projection</p></div>
+     <div class="card span-4" style="box-shadow:none;cursor:pointer" onclick="go('fd')"><b>▣ Fixed deposit</b><p class="note">Interest and maturity estimate</p></div>
+     <div class="card span-4" style="box-shadow:none;cursor:pointer" onclick="go('retirement')"><b>◷ Retirement</b><p class="note">Future expenses and corpus</p></div>
+     <div class="card span-4" style="box-shadow:none;cursor:pointer" onclick="go('tax')"><b>₹ Income tax</b><p class="note">Tax estimate with editable slabs</p></div>
+     <div class="card span-4" style="box-shadow:none;cursor:pointer" onclick="go('gst')"><b>% GST</b><p class="note">Add or extract GST</p></div>
+     <div class="card span-4" style="box-shadow:none;cursor:pointer" onclick="go('inflation')"><b>⌁ Inflation</b><p class="note">Future value of today's money</p></div>
+    </div></div>
+    <div class="card span-4"><h2>Recent calculations</h2><div id="dashRecent" class="note">Your saved calculations will appear here.</div><div class="btnrow"><button class="btn secondary" onclick="go('reports')">View history</button></div></div>
+    <div class="card span-12"><h2>Important information</h2><p class="note">FinSmart provides educational estimates based on the values you enter. It is not connected to banks, insurers, tax authorities or investment platforms. Investment returns are not guaranteed. Insurance premiums require insurer underwriting and official quotations. Verify tax rules, deductions, eligibility and policy terms before acting.</p></div>
+   </div>
+  </section>
 
-<header>
-    <h1>Financial Calculator</h1>
-    <p>Loans and Insurance Planning Calculator</p>
-</header>
+  <section class="view" id="view-loan">
+   <div class="pagehead"><div><div class="eyebrow">BORROWING</div><h1>Loan EMI calculator</h1><p>Calculate monthly instalments, interest and repayment schedule.</p></div></div>
+   <div class="grid"><div class="card span-6"><h2>Loan details</h2><div class="formgrid">
+    <div class="field"><label>Loan amount (₹)</label><input id="lAmount" type="number" min="1" value="1000000"></div>
+    <div class="field"><label>Annual interest rate (%)</label><input id="lRate" type="number" min="0" step=".01" value="10"></div>
+    <div class="field"><label>Tenure (years)</label><input id="lYears" type="number" min="1" max="100" value="5"></div>
+    <div class="field"><label>Monthly extra payment (₹)</label><input id="lExtra" type="number" min="0" value="0"></div>
+   </div><div class="btnrow"><button class="btn" onclick="calcLoan()">Calculate loan</button></div></div>
+   <div class="card span-6"><h2>Loan results</h2><div id="loanOut" class="resultgrid"><div class="alert">Enter loan details and calculate.</div></div></div>
+   <div class="card span-12"><h2>Amortization schedule</h2><div class="tablewrap" id="loanTable"><p class="note">The monthly schedule will appear here.</p></div></div></div>
+  </section>
 
-<div class="container">
-<div class="card">
+  <section class="view" id="view-life">
+   <div class="pagehead"><div><div class="eyebrow">PROTECTION PLANNING</div><h1>Life insurance planner</h1><p>Estimate a protection need and calculate the cost of a quoted premium.</p></div></div>
+   <div class="grid"><div class="card span-6"><h2>Personal and policy details</h2><div class="formgrid">
+    <div class="field"><label>Current age</label><input id="liAge" type="number" min="18" max="100" value="35"></div>
+    <div class="field"><label>Annual income (₹)</label><input id="liIncome" type="number" min="0" value="1200000"></div>
+    <div class="field"><label>Outstanding loans (₹)</label><input id="liDebt" type="number" min="0" value="2000000"></div>
+    <div class="field"><label>Existing liquid assets (₹)</label><input id="liAssets" type="number" min="0" value="500000"></div>
+    <div class="field"><label>Income replacement years</label><input id="liReplace" type="number" min="0" value="10"></div>
+    <div class="field"><label>Insurance cover (₹)</label><input id="liCover" type="number" min="0" value="10000000"></div>
+    <div class="field"><label>Quoted premium amount (₹)</label><input id="liPremium" type="number" min="0" value="18000"></div>
+    <div class="field"><label>Payment frequency</label><select id="liFreq"><option value="12">Monthly</option><option value="1">Yearly</option></select></div>
+    <div class="field"><label>Premium payment years</label><input id="liPayYears" type="number" min="1" value="20"></div>
+    <div class="field"><label>Expected maturity amount (₹, optional)</label><input id="liMaturity" type="number" min="0" value="0"></div>
+   </div><div class="btnrow"><button class="btn" onclick="calcLife()">Calculate life plan</button></div></div>
+   <div class="card span-6"><h2>Life insurance results</h2><div id="lifeOut" class="resultgrid"><div class="alert">Enter details and calculate.</div></div><p class="note">Indicative cover need = income replacement + outstanding loans − liquid assets. This simplified method excludes detailed family expenses, inflation, future goals and other insurance. It is not a personalised recommendation.</p></div></div>
+  </section>
 
-<div class="tabs">
-    <button class="tab active" onclick="showTab('loan',this)">Loan EMI</button>
-    <button class="tab" onclick="showTab('life',this)">Life Insurance</button>
-    <button class="tab" onclick="showTab('term',this)">Term Insurance</button>
-    <button class="tab" onclick="showTab('health',this)">Health Insurance</button>
-</div>
+  <section class="view" id="view-term">
+   <div class="pagehead"><div><div class="eyebrow">PROTECTION PLANNING</div><h1>Term insurance comparison</h1><p>Compare up to three manually entered insurer quotations.</p></div></div>
+   <div class="grid"><div class="card span-12"><h2>Applicant details and cover</h2><div class="formgrid">
+    <div class="field"><label>Age</label><input id="tAge" type="number" min="18" max="100" value="32"></div>
+    <div class="field"><label>Annual income (₹)</label><input id="tIncome" type="number" min="0" value="1000000"></div>
+    <div class="field"><label>Desired cover (₹)</label><input id="tCover" type="number" min="1" value="10000000"></div>
+    <div class="field"><label>Policy term (years)</label><input id="tYears" type="number" min="1" value="30"></div>
+   </div><div class="alert">Premiums are not estimated from age because insurer pricing depends on underwriting, health, smoking status, occupation, riders and product terms. Enter actual quotations below.</div></div>
+   <div class="card span-4"><h2>Quote 1</h2><div class="field"><label>Insurer / plan name</label><input id="tName1" value="Quote 1"></div><div class="field"><label>Premium amount (₹)</label><input id="tPrem1" type="number" min="0" value="12000"></div><div class="field"><label>Payment frequency</label><select id="tFreq1"><option value="12">Monthly</option><option value="1">Yearly</option></select></div></div>
+   <div class="card span-4"><h2>Quote 2</h2><div class="field"><label>Insurer / plan name</label><input id="tName2" value="Quote 2"></div><div class="field"><label>Premium amount (₹)</label><input id="tPrem2" type="number" min="0" value="13500"></div><div class="field"><label>Payment frequency</label><select id="tFreq2"><option value="12">Monthly</option><option value="1">Yearly</option></select></div></div>
+   <div class="card span-4"><h2>Quote 3</h2><div class="field"><label>Insurer / plan name</label><input id="tName3" value="Quote 3"></div><div class="field"><label>Premium amount (₹)</label><input id="tPrem3" type="number" min="0" value="15000"></div><div class="field"><label>Payment frequency</label><select id="tFreq3"><option value="12">Monthly</option><option value="1">Yearly</option></select></div></div>
+   <div class="card span-12"><button class="btn" onclick="calcTerm()">Compare term quotes</button><div id="termOut" class="tablewrap" style="margin-top:15px"><p class="note">Quote comparison will appear here.</p></div></div></div>
+  </section>
 
-<!-- LOAN CALCULATOR -->
+  <section class="view" id="view-health">
+   <div class="pagehead"><div><div class="eyebrow">HEALTH PROTECTION</div><h1>Health insurance planner</h1><p>Plan a cover amount and compare quoted premiums for individuals or families.</p></div></div>
+   <div class="grid"><div class="card span-6"><h2>Policy details</h2><div class="formgrid">
+    <div class="field"><label>Policy type</label><select id="hType"><option>Family floater</option><option>Individual</option></select></div>
+    <div class="field"><label>Number of members</label><input id="hMembers" type="number" min="1" max="20" value="4"></div>
+    <div class="field"><label>Sum insured (₹)</label><input id="hCover" type="number" min="1" value="1000000"></div>
+    <div class="field"><label>Policy duration (years)</label><input id="hYears" type="number" min="1" value="1"></div>
+    <div class="field"><label>Quoted premium (₹)</label><input id="hPremium" type="number" min="0" value="24000"></div>
+    <div class="field"><label>Payment frequency</label><select id="hFreq"><option value="1">Yearly</option><option value="12">Monthly</option></select></div>
+    <div class="field"><label>Co-payment (%)</label><input id="hCoPay" type="number" min="0" max="100" value="0"></div>
+    <div class="field"><label>Deductible (₹)</label><input id="hDeduct" type="number" min="0" value="0"></div>
+   </div><div class="btnrow"><button class="btn" onclick="calcHealth()">Calculate health plan</button></div></div>
+   <div class="card span-6"><h2>Health plan results</h2><div id="healthOut" class="resultgrid"><div class="alert">Enter policy details and calculate.</div></div><p class="note">Co-payment and deductible are policy-specific. Actual claim payments depend on policy wording, exclusions, sub-limits, waiting periods and admissibility.</p></div></div>
+  </section>
 
-<section id="loan" class="panel active">
+  <section class="view" id="view-sip">
+   <div class="pagehead"><div><div class="eyebrow">INVESTMENTS</div><h1>SIP calculator</h1><p>Project the future value of monthly investments.</p></div></div>
+   <div class="grid"><div class="card span-6"><h2>Investment details</h2><div class="formgrid">
+    <div class="field"><label>Monthly investment (₹)</label><input id="sAmount" type="number" min="1" value="5000"></div>
+    <div class="field"><label>Expected annual return (%)</label><input id="sRate" type="number" min="0" step=".1" value="12"></div>
+    <div class="field"><label>Investment period (years)</label><input id="sYears" type="number" min="1" value="15"></div>
+    <div class="field"><label>Annual step-up (%)</label><input id="sStep" type="number" min="0" max="100" value="0"></div>
+   </div><div class="btnrow"><button class="btn" onclick="calcSIP()">Calculate SIP</button></div></div><div class="card span-6"><h2>SIP results</h2><div id="sipOut" class="resultgrid"><div class="alert">Enter details and calculate.</div></div></div><div class="card span-12"><h2>Investment vs estimated growth</h2><div class="chartbox"><canvas id="sipChart"></canvas></div></div></div>
+  </section>
 
-<h2>Loan EMI Calculator</h2>
+  <section class="view" id="view-fd">
+   <div class="pagehead"><div><div class="eyebrow">SAVINGS</div><h1>Fixed deposit calculator</h1><p>Estimate maturity for cumulative or periodic interest payouts.</p></div></div>
+   <div class="grid"><div class="card span-6"><h2>FD details</h2><div class="formgrid">
+    <div class="field"><label>Deposit amount (₹)</label><input id="fAmount" type="number" min="1" value="500000"></div>
+    <div class="field"><label>Annual interest rate (%)</label><input id="fRate" type="number" min="0" step=".1" value="7"></div>
+    <div class="field"><label>Tenure (years)</label><input id="fYears" type="number" min="1" value="5"></div>
+    <div class="field"><label>Compounding / payout frequency</label><select id="fFreq"><option value="4">Quarterly compounding</option><option value="12">Monthly payout (simple estimate)</option><option value="2">Half-yearly compounding</option><option value="1">Annual compounding</option></select></div>
+    <div class="field full"><label>Interest option</label><select id="fType"><option value="cumulative">Cumulative (reinvest interest)</option><option value="payout">Periodic payout (simple interest estimate)</option></select></div>
+   </div><div class="btnrow"><button class="btn" onclick="calcFD()">Calculate FD</button></div></div><div class="card span-6"><h2>FD results</h2><div id="fdOut" class="resultgrid"><div class="alert">Enter details and calculate.</div></div></div></div>
+  </section>
 
-<div class="field">
-<label>Loan Amount (₹)</label>
-<input type="number" id="loanAmount" min="1" placeholder="Enter loan amount">
-</div>
+  <section class="view" id="view-retirement">
+   <div class="pagehead"><div><div class="eyebrow">LONG-TERM PLANNING</div><h1>Retirement calculator</h1><p>Estimate the corpus required to support future expenses.</p></div></div>
+   <div class="grid"><div class="card span-6"><h2>Retirement details</h2><div class="formgrid">
+    <div class="field"><label>Current age</label><input id="rAge" type="number" min="18" max="100" value="35"></div>
+    <div class="field"><label>Retirement age</label><input id="rRetAge" type="number" min="19" max="100" value="60"></div>
+    <div class="field"><label>Monthly expenses today (₹)</label><input id="rExpense" type="number" min="1" value="50000"></div>
+    <div class="field"><label>Life expectancy age</label><input id="rLife" type="number" min="40" max="120" value="85"></div>
+    <div class="field"><label>Inflation (%)</label><input id="rInflation" type="number" min="0" step=".1" value="6"></div>
+    <div class="field"><label>Expected return after retirement (%)</label><input id="rReturn" type="number" min="0" step=".1" value="7"></div>
+    <div class="field"><label>Current retirement savings (₹)</label><input id="rSavings" type="number" min="0" value="500000"></div>
+   </div><div class="btnrow"><button class="btn" onclick="calcRetirement()">Calculate retirement</button></div></div><div class="card span-6"><h2>Retirement results</h2><div id="retOut" class="resultgrid"><div class="alert">Enter details and calculate.</div></div><p class="note">Uses a simplified real-return annuity estimate and does not model taxes, changing spending, pensions or sequence-of-returns risk.</p></div></div>
+  </section>
 
-<div class="field">
-<label>Loan Duration (Years)</label>
-<input type="number" id="loanYears" min="1" step="1" placeholder="Enter years">
-</div>
-
-<div class="field">
-<label>Annual Interest Rate (%)</label>
-<input type="number" id="loanRate" min="0" step="0.01" placeholder="Enter interest rate">
-</div>
-
-<button class="calculate" onclick="calculateLoan()">Calculate EMI</button>
-
-<div class="results" id="loanResults">
-<h2>Loan Summary</h2>
-
-<div class="result-grid">
-    <div class="result-box">
-        <p>Monthly EMI</p>
-        <h3 id="loanEMI"></h3>
+  <section class="view" id="view-tax">
+   <div class="pagehead"><div><div class="eyebrow">TAX PLANNING • INDIA</div><h1>Income tax estimator</h1><p>Compare old and new regime using editable slab assumptions.</p></div></div>
+   <div class="grid"><div class="card span-6"><h2>Income and deductions</h2><div class="formgrid">
+    <div class="field full"><label>Annual gross taxable salary / income before deductions (₹)</label><input id="taxIncome" type="number" min="0" value="1200000"></div>
+    <div class="field"><label>Old regime deductions (₹)</label><input id="taxOldDed" type="number" min="0" value="150000"></div>
+    <div class="field"><label>New regime eligible deductions (₹)</label><input id="taxNewDed" type="number" min="0" value="75000"></div>
+    <div class="field"><label>Old regime standard deduction (₹)</label><input id="taxOldStd" type="number" min="0" value="50000"></div>
+    <div class="field"><label>New regime standard deduction (₹)</label><input id="taxNewStd" type="number" min="0" value="75000"></div>
+    <div class="field"><label>Health & education cess (%)</label><input id="taxCess" type="number" min="0" max="100" step=".1" value="4"></div>
+   </div><div class="btnrow"><button class="btn" onclick="calcTax()">Estimate tax</button></div></div>
+   <div class="card span-6"><h2>Tax estimate</h2><div id="taxOut" class="resultgrid"><div class="alert">Enter details and calculate.</div></div></div>
+   <div class="card span-12"><h2>Editable tax slabs</h2><p class="note">The preset slab values below are illustrative placeholders, not a verified current-year tax schedule. Edit them to match the applicable financial year and your tax situation before calculating.</p>
+    <div class="formgrid">
+     <div class="field"><label>New regime slabs (format: upper limit:rate, comma separated; use max for final slab)</label><input id="newSlabs" value="400000:0,800000:5,1200000:10,1600000:15,2000000:20,2400000:25,max:30"></div>
+     <div class="field"><label>Old regime slabs</label><input id="oldSlabs" value="250000:0,500000:5,1000000:20,max:30"></div>
     </div>
-    <div class="result-box">
-        <p>Total Interest</p>
-        <h3 id="loanInterest"></h3>
-    </div>
-    <div class="result-box">
-        <p>Total Repayment</p>
-        <h3 id="loanTotal"></h3>
-    </div>
-    <div class="result-box">
-        <p>Principal Amount</p>
-        <h3 id="loanPrincipal"></h3>
-    </div>
+   </div></div>
+  </section>
+
+  <section class="view" id="view-gst">
+   <div class="pagehead"><div><div class="eyebrow">BUSINESS & PERSONAL TOOLS</div><h1>GST calculator</h1><p>Calculate GST added to a base amount or extract GST from an inclusive amount.</p></div></div>
+   <div class="grid"><div class="card span-6"><h2>GST details</h2><div class="formgrid">
+    <div class="field"><label>Amount (₹)</label><input id="gAmount" type="number" min="0" value="10000"></div>
+    <div class="field"><label>GST rate (%)</label><select id="gRate"><option>5</option><option>12</option><option selected>18</option><option>28</option><option>0</option></select></div>
+    <div class="field full"><label>Calculation type</label><select id="gType"><option value="add">Add GST to base amount</option><option value="remove">Extract GST from inclusive amount</option></select></div>
+   </div><div class="btnrow"><button class="btn" onclick="calcGST()">Calculate GST</button></div></div><div class="card span-6"><h2>GST results</h2><div id="gstOut" class="resultgrid"><div class="alert">Enter details and calculate.</div></div></div></div>
+  </section>
+
+  <section class="view" id="view-inflation">
+   <div class="pagehead"><div><div class="eyebrow">PURCHASING POWER</div><h1>Inflation calculator</h1><p>Understand how inflation changes the value of money over time.</p></div></div>
+   <div class="grid"><div class="card span-6"><h2>Inflation details</h2><div class="formgrid">
+    <div class="field"><label>Today's amount / cost (₹)</label><input id="iAmount" type="number" min="0" value="100000"></div>
+    <div class="field"><label>Annual inflation (%)</label><input id="iRate" type="number" min="0" step=".1" value="6"></div>
+    <div class="field"><label>Number of years</label><input id="iYears" type="number" min="0" max="100" value="10"></div>
+   </div><div class="btnrow"><button class="btn" onclick="calcInflation()">Calculate inflation</button></div></div><div class="card span-6"><h2>Inflation results</h2><div id="inflationOut" class="resultgrid"><div class="alert">Enter details and calculate.</div></div></div></div>
+  </section>
+
+  <section class="view" id="view-reports">
+   <div class="pagehead"><div><div class="eyebrow">YOUR DATA</div><h1>Reports & calculation history</h1><p>Export saved results or print a report.</p></div></div>
+   <div class="grid"><div class="card span-12"><h2>Export and report tools</h2><div class="btnrow" style="margin-top:0"><button class="btn" onclick="exportPDF()">Download PDF report</button><button class="btn" onclick="exportExcel()">Export Excel</button><button class="btn secondary" onclick="window.print()">Print report</button><button class="btn secondary" onclick="clearHistory()">Clear history</button></div><p class="note">History is stored only in this browser on this device. It is not synced across devices or backed up online.</p></div><div class="card span-12"><h2>Saved calculations</h2><div id="historyList"><p class="note">No calculations saved yet.</p></div></div><div class="card span-12"><h2>Comparison chart</h2><p class="note">Compares the headline result from your latest saved calculations. Different calculator types may measure different things, so compare only like-for-like results.</p><div class="chartbox"><canvas id="historyChart"></canvas></div></div></div>
+  </section>
+ </div>
+ <footer>FinSmart • Estimates for education and planning only • Verify figures with the relevant provider or professional.</footer>
+</main>
 </div>
-
-<div class="schedule">
-<h2>Monthly Repayment Schedule</h2>
-<table>
-<thead>
-<tr>
-<th>Month</th>
-<th>EMI</th>
-<th>Principal</th>
-<th>Interest</th>
-<th>Balance</th>
-</tr>
-</thead>
-<tbody id="loanSchedule"></tbody>
-</table>
-</div>
-</div>
-</section>
-
-
-<!-- LIFE INSURANCE -->
-
-<section id="life" class="panel">
-
-<h2>Life Insurance Calculator</h2>
-
-<div class="field">
-<label>Life Insurance Cover / Sum Assured (₹)</label>
-<input type="number" id="lifeCover" min="0" placeholder="Enter sum assured">
-</div>
-
-<div class="field">
-<label>Policy Duration (Years)</label>
-<input type="number" id="lifeYears" min="1" step="1" placeholder="Enter policy duration">
-</div>
-
-<div class="field">
-<label>Premium Amount (₹)</label>
-<input type="number" id="lifePremium" min="0" placeholder="Enter premium">
-</div>
-
-<div class="field">
-<label>Payment Frequency</label>
-<select id="lifeFrequency">
-<option value="monthly">Monthly</option>
-<option value="yearly">Yearly</option>
-</select>
-</div>
-
-<div class="field">
-<label>Expected Maturity Amount (₹) - Optional</label>
-<input type="number" id="lifeMaturity" min="0" placeholder="Enter expected maturity amount">
-</div>
-
-<button class="calculate" onclick="calculateInsurance('life')">
-Calculate Life Insurance
-</button>
-
-<div class="results" id="lifeResults">
-<h2>Life Insurance Summary</h2>
-<div class="result-grid">
-    <div class="result-box">
-        <p>Insurance Cover</p>
-        <h3 id="lifeCoverResult"></h3>
-    </div>
-    <div class="result-box">
-        <p>Premium Per Payment</p>
-        <h3 id="lifePaymentResult"></h3>
-    </div>
-    <div class="result-box">
-        <p>Annual Premium</p>
-        <h3 id="lifeAnnualResult"></h3>
-    </div>
-    <div class="result-box">
-        <p>Total Premium Paid</p>
-        <h3 id="lifeTotalResult"></h3>
-    </div>
-    <div class="result-box full">
-        <p>Expected Maturity Amount</p>
-        <h3 id="lifeMaturityResult"></h3>
-    </div>
-</div>
-<p class="note" id="lifeNote"></p>
-</div>
-</section>
-
-
-<!-- TERM INSURANCE -->
-
-<section id="term" class="panel">
-
-<h2>Term Insurance Calculator</h2>
-
-<div class="field">
-<label>Term Insurance Cover (₹)</label>
-<input type="number" id="termCover" min="1" placeholder="Example: 10000000">
-</div>
-
-<div class="field">
-<label>Policy Duration (Years)</label>
-<input type="number" id="termYears" min="1" step="1" placeholder="Enter policy duration">
-</div>
-
-<div class="field">
-<label>Premium Amount (₹)</label>
-<input type="number" id="termPremium" min="0" placeholder="Enter premium">
-</div>
-
-<div class="field">
-<label>Payment Frequency</label>
-<select id="termFrequency">
-<option value="monthly">Monthly</option>
-<option value="yearly">Yearly</option>
-</select>
-</div>
-
-<button class="calculate" onclick="calculateInsurance('term')">
-Calculate Term Insurance
-</button>
-
-<div class="results" id="termResults">
-<h2>Term Insurance Summary</h2>
-<div class="result-grid">
-    <div class="result-box">
-        <p>Insurance Cover</p>
-        <h3 id="termCoverResult"></h3>
-    </div>
-    <div class="result-box">
-        <p>Premium Per Payment</p>
-        <h3 id="termPaymentResult"></h3>
-    </div>
-    <div class="result-box">
-        <p>Annual Premium</p>
-        <h3 id="termAnnualResult"></h3>
-    </div>
-    <div class="result-box">
-        <p>Total Premium Paid</p>
-        <h3 id="termTotalResult"></h3>
-    </div>
-</div>
-<p class="note">
-Term insurance provides life cover for the selected policy period.
-Maturity benefits depend on the specific plan. This calculator does
-not assume a maturity payout.
-</p>
-</div>
-</section>
-
-
-<!-- HEALTH INSURANCE -->
-
-<section id="health" class="panel">
-
-<h2>Health Insurance Calculator</h2>
-
-<div class="field">
-<label>Health Insurance Cover (₹)</label>
-<input type="number" id="healthCover" min="1" placeholder="Example: 1000000">
-</div>
-
-<div class="field">
-<label>Number of Insured Family Members</label>
-<input type="number" id="healthMembers" min="1" step="1" placeholder="Enter family members">
-</div>
-
-<div class="field">
-<label>Policy Duration (Years)</label>
-<input type="number" id="healthYears" min="1" step="1" placeholder="Enter years">
-</div>
-
-<div class="field">
-<label>Premium Amount (₹)</label>
-<input type="number" id="healthPremium" min="0" placeholder="Enter premium">
-</div>
-
-<div class="field">
-<label>Payment Frequency</label>
-<select id="healthFrequency">
-<option value="yearly">Yearly</option>
-<option value="monthly">Monthly</option>
-</select>
-</div>
-
-<button class="calculate" onclick="calculateInsurance('health')">
-Calculate Health Insurance
-</button>
-
-<div class="results" id="healthResults">
-<h2>Health Insurance Summary</h2>
-<div class="result-grid">
-    <div class="result-box">
-        <p>Health Insurance Cover</p>
-        <h3 id="healthCoverResult"></h3>
-    </div>
-    <div class="result-box">
-        <p>Family Members Covered</p>
-        <h3 id="healthMembersResult"></h3>
-    </div>
-    <div class="result-box">
-        <p>Premium Per Payment</p>
-        <h3 id="healthPaymentResult"></h3>
-    </div>
-    <div class="result-box">
-        <p>Annual Premium</p>
-        <h3 id="healthAnnualResult"></h3>
-    </div>
-    <div class="result-box full">
-        <p>Total Premium Projection</p>
-        <h3 id="healthTotalResult"></h3>
-    </div>
-</div>
-<p class="note">
-Total premium projection assumes the entered premium remains unchanged
-throughout the selected duration. Actual renewal premiums may change.
-</p>
-</div>
-</section>
-
-<p class="note">
-All calculations are estimates. Insurance benefits, exclusions, taxes,
-payment modes and policy conditions are governed by the actual policy
-document.
-</p>
-
-</div>
-</div>
-
 <script>
-
-// FORMAT INDIAN RUPEES
-
-function money(value) {
-    return "₹" + value.toLocaleString("en-IN", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-    });
+const $=id=>document.getElementById(id);
+const num=id=>Number($(id).value);
+const inr=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+const safe=(v,min=0)=>Number.isFinite(v)&&v>=min;
+let latest=null,history=JSON.parse(localStorage.getItem('finsmartHistory')||'[]'),sipChart=null,historyChart=null;
+function go(name){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$('view-'+name).classList.add('active');document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===name));$('topTitle').textContent=name==='fd'?'Fixed Deposit':name==='tax'?'Income Tax':name.charAt(0).toUpperCase()+name.slice(1);window.scrollTo({top:0,behavior:'smooth'});if(name==='reports')renderHistory();}
+$('nav').addEventListener('click',e=>{let b=e.target.closest('button[data-view]');if(b)go(b.dataset.view)});
+function resultBox(label,value,primary=false){return `<div class="result ${primary?'primary':''}"><small>${label}</small><strong>${value}</strong></div>`}
+function showOut(id,items){$(id).innerHTML=items.map((x,i)=>resultBox(x[0],x[1],i===0)).join('')}
+function save(type,summary,data){latest={type,summary,data,date:new Date().toLocaleString('en-IN')};history.unshift(latest);history=history.slice(0,100);localStorage.setItem('finsmartHistory',JSON.stringify(history));$('dashHistory').textContent=history.length;renderRecent();}
+function renderRecent(){let el=$('dashRecent');el.innerHTML=history.length?history.slice(0,4).map(x=>`<div class="history-item"><div><b>${x.type}</b><small>${x.date}</small></div><b>${x.summary}</b></div>`).join(''):'Your saved calculations will appear here.'}
+function valid(ids){for(const id of ids){if(!safe(num(id)))return false;}return true}
+function calcLoan(){
+ let p=num('lAmount'),rate=num('lRate'),years=num('lYears'),extra=num('lExtra');
+ if(!safe(p,1)||!safe(rate)||!Number.isInteger(years)||years<1||years>100||!safe(extra)){alert('Enter valid loan details.');return}
+ let n=years*12,r=rate/1200,emi=r===0?p/n:p*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1),bal=p,totalInt=0,rows=[],month=0,totalPaid=0;
+ while(bal>.005&&month<n+1){month++;let interest=bal*r,principal=Math.min(bal,emi-interest+extra),payment=principal+interest;bal=Math.max(0,bal-principal);totalInt+=interest;totalPaid+=payment;rows.push([month,inr(payment),inr(principal),inr(interest),inr(bal)]);if(month>1200)break}
+ showOut('loanOut',[['Monthly EMI (before extra)',inr(emi)],['Total interest',inr(totalInt)],['Total paid',inr(totalPaid)],['Months to repay',month]]);
+ $('loanTable').innerHTML=`<table><thead><tr><th>Month</th><th>Payment</th><th>Principal</th><th>Interest</th><th>Balance</th></tr></thead><tbody>${rows.map(row=>'<tr>'+row.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('')}</tbody></table>`;
+ save('Loan EMI',inr(emi)+' / month',{principal:p,rate,years,monthlyEMI:emi,totalInterest:totalInt,totalPaid,months:month});
 }
-
-
-// SWITCH CALCULATORS
-
-function showTab(tabName, button) {
-
-    document.querySelectorAll(".panel").forEach(panel => {
-        panel.classList.remove("active");
-    });
-
-    document.querySelectorAll(".tab").forEach(tab => {
-        tab.classList.remove("active");
-    });
-
-    document.getElementById(tabName).classList.add("active");
-    button.classList.add("active");
+function calcLife(){
+ let age=num('liAge'),income=num('liIncome'),debt=num('liDebt'),assets=num('liAssets'),replace=num('liReplace'),cover=num('liCover'),prem=num('liPremium'),freq=num('liFreq'),payYears=num('liPayYears'),maturity=num('liMaturity');
+ if(!Number.isInteger(age)||age<18||age>100||![income,debt,assets,replace,cover,prem,maturity].every(v=>safe(v))||!Number.isInteger(payYears)||payYears<1){alert('Check life insurance inputs.');return}
+ let need=Math.max(0,income*replace+debt-assets),annual=prem*freq,total=annual*payYears;
+ showOut('lifeOut',[['Indicative cover gap',inr(need)],['Entered cover',inr(cover)],['Quoted premium / payment',inr(prem)],['Annual premium',inr(annual)],['Total premium',inr(total)],['Entered maturity amount',inr(maturity)]]);
+ save('Life insurance',inr(annual)+' / year',{age,income,cover,indicativeNeed:need,annualPremium:annual,totalPremium:total,maturity});
 }
-
-
-// VALIDATE INPUTS
-
-function getNumber(id) {
-    return Number(document.getElementById(id).value);
+function calcTerm(){
+ let cover=num('tCover'),years=num('tYears'),age=num('tAge'),income=num('tIncome');
+ if(!safe(cover,1)||!Number.isInteger(years)||years<1||!Number.isInteger(age)||age<18||age>100||!safe(income)){alert('Check term insurance details.');return}
+ let rows=[],quotes=[];
+ for(let i=1;i<=3;i++){let name=$('tName'+i).value||'Quote '+i,p=num('tPrem'+i),freq=num('tFreq'+i);if(!safe(p)){alert('Enter valid premium for all quotes.');return}let annual=p*freq,total=annual*years;quotes.push({name,premium:p,annual,total});rows.push(`<tr><td>${name}</td><td>${inr(p)}</td><td>${freq===12?'Monthly':'Yearly'}</td><td>${inr(annual)}</td><td>${inr(total)}</td></tr>`)}
+ $('termOut').innerHTML=`<table><thead><tr><th>Plan</th><th>Premium/payment</th><th>Frequency</th><th>Annual premium</th><th>Total over ${years} years</th></tr></thead><tbody>${rows.join('')}</tbody></table><p class="note">Compare exclusions, claim settlement terms, riders, premium guarantees and policy conditions—not price alone.</p>`;
+ save('Term insurance comparison',inr(Math.min(...quotes.map(q=>q.annual)))+' lowest annual quote',{cover,years,age,income,quotes});
 }
-
-function validPositive(value) {
-    return Number.isFinite(value) && value > 0;
+function calcHealth(){
+ let cover=num('hCover'),members=num('hMembers'),years=num('hYears'),prem=num('hPremium'),freq=num('hFreq'),copay=num('hCoPay'),ded=num('hDeduct');
+ if(!safe(cover,1)||!Number.isInteger(members)||members<1||members>20||!Number.isInteger(years)||years<1||!safe(prem)||!safe(copay)||copay>100||!safe(ded)){alert('Check health insurance inputs.');return}
+ let annual=prem*freq,total=annual*years;
+ showOut('healthOut',[['Sum insured',inr(cover)],['Policy type', $('hType').value],['Members covered',members],['Premium per payment',inr(prem)],['Annual premium',inr(annual)],['Total premium projection',inr(total)],['Co-payment',copay+'%'],['Deductible',inr(ded)]]);
+ save('Health insurance',inr(annual)+' / year',{cover,members,years,annualPremium:annual,totalPremium:total,copay,deductible:ded,type:$('hType').value});
 }
-
-function validNonNegative(value) {
-    return Number.isFinite(value) && value >= 0;
+function drawChart(canvasId,labels,values,label){
+ let canvas=$(canvasId);if(!canvas)return;let old=Chart.getChart(canvas);if(old)old.destroy();
+ return new Chart(canvas,{type:'bar',data:{labels,datasets:[{label,data:values,borderWidth:1,borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true}},scales:{y:{beginAtZero:true}}}});
 }
-
-
-// LOAN EMI CALCULATOR
-
-function calculateLoan() {
-
-    const principal = getNumber("loanAmount");
-    const years = getNumber("loanYears");
-    const rate = getNumber("loanRate");
-
-    if (
-        !validPositive(principal) ||
-        !Number.isInteger(years) ||
-        !validPositive(years) ||
-        !validNonNegative(rate) ||
-        years > 100
-    ) {
-        alert("Please enter valid loan details.");
-        return;
-    }
-
-    const months = years * 12;
-    const monthlyRate = rate / 1200;
-
-    const emi = monthlyRate === 0
-        ? principal / months
-        : principal * monthlyRate *
-        Math.pow(1 + monthlyRate, months) /
-        (Math.pow(1 + monthlyRate, months) - 1);
-
-    const total = emi * months;
-    const interest = total - principal;
-
-    document.getElementById("loanEMI").textContent = money(emi);
-    document.getElementById("loanInterest").textContent = money(interest);
-    document.getElementById("loanTotal").textContent = money(total);
-    document.getElementById("loanPrincipal").textContent = money(principal);
-
-    let balance = principal;
-    let html = "";
-
-    for (let i = 1; i <= months; i++) {
-
-        const interestPart = balance * monthlyRate;
-        let principalPart = emi - interestPart;
-        let payment = emi;
-
-        if (i === months) {
-            principalPart = balance;
-            payment = principalPart + interestPart;
-        }
-
-        balance = Math.max(0, balance - principalPart);
-
-        html += `
-        <tr>
-            <td>${i}</td>
-            <td>${money(payment)}</td>
-            <td>${money(principalPart)}</td>
-            <td>${money(interestPart)}</td>
-            <td>${money(balance)}</td>
-        </tr>`;
-    }
-
-    document.getElementById("loanSchedule").innerHTML = html;
-    document.getElementById("loanResults").style.display = "block";
+function calcSIP(){
+ let a=num('sAmount'),rate=num('sRate'),years=num('sYears'),step=num('sStep');
+ if(!safe(a,1)||!safe(rate)||!Number.isInteger(years)||years<1||years>80||!safe(step)||step>100){alert('Check SIP inputs.');return}
+ let monthly=rate/1200,months=years*12,balance=0,invested=0,yearValues=[],yearInvest=[];
+ for(let m=1;m<=months;m++){let current=a*Math.pow(1+step/100,Math.floor((m-1)/12));balance=balance*(1+monthly)+current;invested+=current;if(m%12===0){yearValues.push(Math.round(balance));yearInvest.push(Math.round(invested))}}
+ showOut('sipOut',[['Estimated maturity',inr(balance)],['Total invested',inr(invested)],['Estimated gain',inr(balance-invested)]]);
+ drawChart('sipChart',['Invested','Estimated value'],[invested,balance],'Amount (₹)');
+ save('SIP',inr(balance)+' estimated maturity',{monthlyInvestment:a,rate,years,step,invested,maturity:balance,gain:balance-invested});
 }
-
-
-// LIFE, TERM AND HEALTH INSURANCE CALCULATORS
-
-function calculateInsurance(type) {
-
-    const cover = getNumber(type + "Cover");
-    const years = getNumber(type + "Years");
-    const premium = getNumber(type + "Premium");
-    const frequency = document.getElementById(type + "Frequency").value;
-
-    if (
-        !validPositive(cover) ||
-        !Number.isInteger(years) ||
-        !validPositive(years) ||
-        years > 100 ||
-        !validNonNegative(premium)
-    ) {
-        alert("Please enter valid insurance details.");
-        return;
-    }
-
-    let members = 1;
-
-    if (type === "health") {
-        members = getNumber("healthMembers");
-
-        if (!Number.isInteger(members) || !validPositive(members)) {
-            alert("Please enter a valid number of family members.");
-            return;
-        }
-    }
-
-    const paymentsPerYear = frequency === "monthly" ? 12 : 1;
-
-    const annualPremium = premium * paymentsPerYear;
-
-    const totalPayments = years * paymentsPerYear;
-
-    const totalPremium = premium * totalPayments;
-
-    document.getElementById(type + "CoverResult").textContent =
-        money(cover);
-
-    document.getElementById(type + "PaymentResult").textContent =
-        money(premium) + (frequency === "monthly" ? " / month" : " / year");
-
-    document.getElementById(type + "AnnualResult").textContent =
-        money(annualPremium);
-
-    document.getElementById(type + "TotalResult").textContent =
-        money(totalPremium);
-
-    if (type === "health") {
-        document.getElementById("healthMembersResult").textContent =
-            members;
-    }
-
-    if (type === "life") {
-
-        const maturity = getNumber("lifeMaturity");
-
-        if (!validNonNegative(maturity)) {
-            alert("Please enter a valid maturity amount.");
-            return;
-        }
-
-        document.getElementById("lifeMaturityResult").textContent =
-            money(maturity);
-
-        document.getElementById("lifeNote").textContent =
-            "Difference between entered maturity amount and total premiums: " +
-            money(maturity - totalPremium) +
-            ". This is not a guaranteed investment return or yield.";
-    }
-
-    document.getElementById(type + "Results").style.display = "block";
+function calcFD(){
+ let p=num('fAmount'),rate=num('fRate'),years=num('fYears'),freq=num('fFreq'),type=$('fType').value;
+ if(!safe(p,1)||!safe(rate)||!Number.isInteger(years)||years<1||years>100){alert('Check FD inputs.');return}
+ let interest,maturity,payout=0;
+ if(type==='cumulative'){maturity=p*Math.pow(1+rate/100/freq,freq*years);interest=maturity-p}
+ else{interest=p*rate/100*years;maturity=p;payout=p*rate/100/freq}
+ showOut('fdOut',[['Principal',inr(p)],['Estimated interest',inr(interest)],['Maturity value',inr(maturity)],['Periodic interest estimate',type==='payout'?inr(payout):'Reinvested']]);
+ save('Fixed deposit',inr(maturity)+' maturity',{principal:p,rate,years,type,interest,maturity,payout});
 }
-
+function calcRetirement(){
+ let age=num('rAge'),ret=num('rRetAge'),expense=num('rExpense'),life=num('rLife'),infl=num('rInflation'),retRate=num('rReturn'),savings=num('rSavings');
+ if(!Number.isInteger(age)||!Number.isInteger(ret)||!Number.isInteger(life)||age<18||ret<=age||life<=ret||life>120||!safe(expense,1)||!safe(infl)||!safe(retRate)||!safe(savings)){alert('Check retirement inputs and ages.');return}
+ let years=ret-age,retYears=life-ret,futureMonthly=expense*Math.pow(1+infl/100,years),real=(1+retRate/100)/(1+infl/100)-1;
+ let corpus=real===0?futureMonthly*12*retYears:futureMonthly*12*(1-Math.pow(1+real,-retYears))/real;
+ let savingsFuture=savings*Math.pow(1+retRate/100,years),gap=Math.max(0,corpus-savingsFuture);
+ showOut('retOut',[['Monthly expense at retirement',inr(futureMonthly)],['Estimated retirement corpus',inr(corpus)],['Future value of current savings',inr(savingsFuture)],['Indicative corpus gap',inr(gap)]]);
+ save('Retirement',inr(corpus)+' estimated corpus',{age,retirementAge:ret,lifeExpectancy:life,futureMonthly,corpus,savingsFuture,gap});
+}
+function parseSlabs(str){return str.split(',').map(part=>{let [lim,rate]=part.trim().split(':');return {limit:lim==='max'?Infinity:Number(lim),rate:Number(rate)}}).filter(x=>x.rate>=0&&!Number.isNaN(x.rate)).sort((a,b)=>a.limit-b.limit)}
+function taxBySlab(income,slabs){let tax=0,lower=0;for(const s of slabs){let upper=Math.min(income,s.limit);if(upper>lower)tax+=(upper-lower)*s.rate/100;lower=s.limit;if(income<=s.limit)break}return tax}
+function calcTax(){
+ let income=num('taxIncome'),oldDed=num('taxOldDed'),newDed=num('taxNewDed'),oldStd=num('taxOldStd'),newStd=num('taxNewStd'),cess=num('taxCess');
+ if(![income,oldDed,newDed,oldStd,newStd,cess].every(v=>safe(v))){alert('Enter valid tax inputs.');return}
+ let oldBase=Math.max(0,income-oldDed-oldStd),newBase=Math.max(0,income-newDed-newStd),oldSlabs=parseSlabs($('oldSlabs').value),newSlabs=parseSlabs($('newSlabs').value);
+ if(!oldSlabs.length||!newSlabs.length){alert('Please enter tax slabs in the format shown.');return}
+ let oldTax=taxBySlab(oldBase,oldSlabs)*(1+cess/100),newTax=taxBySlab(newBase,newSlabs)*(1+cess/100),best=oldTax<=newTax?'Old regime':'New regime';
+ showOut('taxOut',[['Old regime estimate',inr(oldTax)],['New regime estimate',inr(newTax)],['Lower estimate',best],['Difference',inr(Math.abs(oldTax-newTax))]]);
+ save('Income tax',best+' • '+inr(Math.min(oldTax,newTax)),{income,oldTaxableIncome:oldBase,newTaxableIncome:newBase,oldTax,newTax,best,cess});
+}
+function calcGST(){
+ let a=num('gAmount'),r=num('gRate'),type=$('gType').value;if(!safe(a)||!safe(r)){alert('Enter valid amount and GST rate.');return}
+ let base,gst,total;if(type==='add'){base=a;gst=a*r/100;total=base+gst}else{total=a;base=a/(1+r/100);gst=total-base}
+ showOut('gstOut',[['Base amount',inr(base)],['GST amount',inr(gst)],['Total amount',inr(total)],['GST rate',r+'%']]);
+ save('GST',inr(gst)+' GST',{amount:a,rate:r,type,base,gst,total});
+}
+function calcInflation(){
+ let a=num('iAmount'),r=num('iRate'),years=num('iYears');if(!safe(a)||!safe(r)||!Number.isInteger(years)||years<0||years>100){alert('Enter valid inflation inputs.');return}
+ let future=a*Math.pow(1+r/100,years),todayEquivalent=a/Math.pow(1+r/100,years);
+ showOut('inflationOut',[['Future equivalent cost',inr(future)],["Today\'s value of future amount",inr(todayEquivalent)],['Increase in cost',inr(future-a)]]);
+ save('Inflation',inr(future)+' future cost',{amount:a,rate:r,years,futureCost:future});
+}
+function renderHistory(){
+ $('historyList').innerHTML=history.length?history.map((x,i)=>`<div class="history-item"><div><b>${x.type}</b><small>${x.date}</small></div><div style="text-align:right"><b>${x.summary}</b><br><button class="secondary" style="padding:4px 8px;font-size:11px" onclick="removeHistory(${i})">Delete</button></div></div>`).join(''):'<p class="note">No calculations saved yet.</p>';
+ if(history.length)drawChart('historyChart',history.slice(0,10).reverse().map(x=>x.type),history.slice(0,10).reverse().map(x=>Number(Object.values(x.data).find(v=>typeof v==='number'&&Number.isFinite(v))||0)),'First numeric input (₹ or value)');
+}
+function removeHistory(i){history.splice(i,1);localStorage.setItem('finsmartHistory',JSON.stringify(history));renderHistory();$('dashHistory').textContent=history.length;renderRecent()}
+function clearHistory(){if(confirm('Delete all saved calculation history from this browser?')){history=[];localStorage.removeItem('finsmartHistory');renderHistory();$('dashHistory').textContent='0';renderRecent()}}
+function exportExcel(){
+ if(!history.length){alert('No saved calculations to export.');return}
+ if(typeof XLSX==='undefined'){alert('Excel library did not load. Check your internet connection and refresh.');return}
+ let rows=history.map(x=>({Calculator:x.type,Date:x.date,Summary:x.summary,Details:JSON.stringify(x.data)}));
+ let ws=XLSX.utils.json_to_sheet(rows),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'FinSmart History');XLSX.writeFile(wb,'FinSmart-Report.xlsx');
+}
+function exportPDF(){
+ if(typeof window.jspdf==='undefined'){alert('PDF library did not load. Check your internet connection and refresh.');return}
+ const {jsPDF}=window.jspdf,doc=new jsPDF();doc.setFontSize(20);doc.text('FinSmart - Financial Report',14,18);doc.setFontSize(9);doc.text('Generated: '+new Date().toLocaleString('en-IN'),14,25);let y=36;
+ if(!history.length){doc.text('No saved calculations yet.',14,y)}else history.forEach((x,i)=>{if(y>270){doc.addPage();y=18}doc.setFontSize(12);doc.text((i+1)+'. '+x.type,14,y);y+=6;doc.setFontSize(9);doc.text(x.date+' | '+x.summary,18,y);y+=6;let details=JSON.stringify(x.data);let lines=doc.splitTextToSize(details,175);doc.text(lines,18,y);y+=lines.length*4+5});
+ doc.save('FinSmart-Report.pdf');
+}
+$('themeBtn').addEventListener('click',()=>{let dark=document.documentElement.dataset.theme!=='dark';document.documentElement.dataset.theme=dark?'dark':'light';localStorage.setItem('finsmartTheme',dark?'dark':'light');$('themeBtn').textContent=dark?'☀ Light':'☾ Dark'});
+if(localStorage.getItem('finsmartTheme')==='dark'){document.documentElement.dataset.theme='dark';$('themeBtn').textContent='☀ Light'}
+$('dashHistory').textContent=history.length;renderRecent();
 </script>
-
 </body>
 </html>
