@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FinSmart | Financial Planning Suite</title>
-<meta name="description" content="FinSmart financial, loan, investment and insurance calculators.">
+<title>TSNVR | Financial Planning Suite</title>
+<meta name="description" content="TSNVR financial, loan, investment and insurance calculators.">
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
@@ -39,7 +39,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 <body>
 <div class="app">
 <aside class="sidebar">
- <div class="brand"><div class="brandmark">F</div><div><strong>FinSmart</strong><small>FINANCIAL PLANNING</small></div></div>
+ <div class="brand"><div class="brandmark">T</div><div><strong>TSNVR</strong><small>FINANCIAL PLANNING</small></div></div>
  <div class="navlabel">WORKSPACE</div>
  <nav class="nav" id="nav">
   <button class="active" data-view="dashboard"><span class="ico">▦</span>Dashboard</button>
@@ -80,7 +80,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
      <div class="card span-4" style="box-shadow:none;cursor:pointer" onclick="go('inflation')"><b>⌁ Inflation</b><p class="note">Future value of today's money</p></div>
     </div></div>
     <div class="card span-4"><h2>Recent calculations</h2><div id="dashRecent" class="note">Your saved calculations will appear here.</div><div class="btnrow"><button class="btn secondary" onclick="go('reports')">View history</button></div></div>
-    <div class="card span-12"><h2>Important information</h2><p class="note">FinSmart provides educational estimates based on the values you enter. It is not connected to banks, insurers, tax authorities or investment platforms. Investment returns are not guaranteed. Insurance premiums require insurer underwriting and official quotations. Verify tax rules, deductions, eligibility and policy terms before acting.</p></div>
+    <div class="card span-12"><h2>Important information</h2><p class="note">TSNVR provides educational estimates based on the values you enter. It is not connected to banks, insurers, tax authorities or investment platforms. Investment returns are not guaranteed. Insurance premiums require insurer underwriting and official quotations. Verify tax rules, deductions, eligibility and policy terms before acting.</p></div>
    </div>
   </section>
 
@@ -218,7 +218,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
    <div class="grid"><div class="card span-12"><h2>Export and report tools</h2><div class="btnrow" style="margin-top:0"><button class="btn" onclick="exportPDF()">Download PDF report</button><button class="btn" onclick="exportExcel()">Export Excel</button><button class="btn secondary" onclick="window.print()">Print report</button><button class="btn secondary" onclick="clearHistory()">Clear history</button></div><p class="note">History is stored only in this browser on this device. It is not synced across devices or backed up online.</p></div><div class="card span-12"><h2>Saved calculations</h2><div id="historyList"><p class="note">No calculations saved yet.</p></div></div><div class="card span-12"><h2>Comparison chart</h2><p class="note">Compares the headline result from your latest saved calculations. Different calculator types may measure different things, so compare only like-for-like results.</p><div class="chartbox"><canvas id="historyChart"></canvas></div></div></div>
   </section>
  </div>
- <footer>FinSmart • Estimates for education and planning only • Verify figures with the relevant provider or professional.</footer>
+ <footer>TSNVR • Estimates for education and planning only • Verify figures with the relevant provider or professional.</footer>
 </main>
 </div>
 <script>
@@ -329,13 +329,13 @@ function exportExcel(){
  if(!history.length){alert('No saved calculations to export.');return}
  if(typeof XLSX==='undefined'){alert('Excel library did not load. Check your internet connection and refresh.');return}
  let rows=history.map(x=>({Calculator:x.type,Date:x.date,Summary:x.summary,Details:JSON.stringify(x.data)}));
- let ws=XLSX.utils.json_to_sheet(rows),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'FinSmart History');XLSX.writeFile(wb,'FinSmart-Report.xlsx');
+ let ws=XLSX.utils.json_to_sheet(rows),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'TSNVR History');XLSX.writeFile(wb,'TSNVR-Report.xlsx');
 }
 function exportPDF(){
  if(typeof window.jspdf==='undefined'){alert('PDF library did not load. Check your internet connection and refresh.');return}
- const {jsPDF}=window.jspdf,doc=new jsPDF();doc.setFontSize(20);doc.text('FinSmart - Financial Report',14,18);doc.setFontSize(9);doc.text('Generated: '+new Date().toLocaleString('en-IN'),14,25);let y=36;
+ const {jsPDF}=window.jspdf,doc=new jsPDF();doc.setFontSize(20);doc.text('TSNVR - Financial Report',14,18);doc.setFontSize(9);doc.text('Generated: '+new Date().toLocaleString('en-IN'),14,25);let y=36;
  if(!history.length){doc.text('No saved calculations yet.',14,y)}else history.forEach((x,i)=>{if(y>270){doc.addPage();y=18}doc.setFontSize(12);doc.text((i+1)+'. '+x.type,14,y);y+=6;doc.setFontSize(9);doc.text(x.date+' | '+x.summary,18,y);y+=6;let details=JSON.stringify(x.data);let lines=doc.splitTextToSize(details,175);doc.text(lines,18,y);y+=lines.length*4+5});
- doc.save('FinSmart-Report.pdf');
+ doc.save('TSNVR-Report.pdf');
 }
 $('themeBtn').addEventListener('click',()=>{let dark=document.documentElement.dataset.theme!=='dark';document.documentElement.dataset.theme=dark?'dark':'light';localStorage.setItem('finsmartTheme',dark?'dark':'light');$('themeBtn').textContent=dark?'☀ Light':'☾ Dark'});
 if(localStorage.getItem('finsmartTheme')==='dark'){document.documentElement.dataset.theme='dark';$('themeBtn').textContent='☀ Light'}
