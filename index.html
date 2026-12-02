@@ -47,6 +47,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
   <button data-view="life"><span class="ico">♡</span>Life Insurance</button>
   <button data-view="term"><span class="ico">♧</span>Term Insurance</button>
   <button data-view="health"><span class="ico">✚</span>Health Insurance</button>
+  <button data-view="insuranceReturn"><span class="ico">▤</span>Premium Maturity</button>
   <button data-view="sip"><span class="ico">↗</span>SIP Calculator</button>
   <button data-view="fd"><span class="ico">▣</span>Fixed Deposit</button>
   <button data-view="retirement"><span class="ico">◷</span>Retirement</button>
@@ -63,7 +64,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
   <section class="view active" id="view-dashboard">
    <div class="pagehead"><div><div class="eyebrow">FINANCIAL OVERVIEW</div><h1>Your financial dashboard</h1><p>Explore calculators and plan your financial decisions.</p></div><span class="pill">INR • India</span></div>
    <div class="grid">
-    <div class="card span-3"><div class="metric"><div><div class="label">Calculators</div><div class="value">10</div></div><div class="symbol">▦</div></div></div>
+    <div class="card span-3"><div class="metric"><div><div class="label">Calculators</div><div class="value">11</div></div><div class="symbol">▦</div></div></div>
     <div class="card span-3"><div class="metric"><div><div class="label">Saved calculations</div><div class="value" id="dashHistory">0</div></div><div class="symbol">▤</div></div></div>
     <div class="card span-3"><div class="metric"><div><div class="label">Reports</div><div class="value">PDF / XLSX</div></div><div class="symbol">⇩</div></div></div>
     <div class="card span-3"><div class="metric"><div><div class="label">Currency</div><div class="value">₹ INR</div></div><div class="symbol">₹</div></div></div>
@@ -140,6 +141,20 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
     <div class="field"><label>Deductible (₹)</label><input id="hDeduct" type="number" min="0" value="0"></div>
    </div><div class="btnrow"><button class="btn" onclick="calcHealth()">Calculate health plan</button></div></div>
    <div class="card span-6"><h2>Health plan results</h2><div id="healthOut" class="resultgrid"><div class="alert">Enter policy details and calculate.</div></div><p class="note">Co-payment and deductible are policy-specific. Actual claim payments depend on policy wording, exclusions, sub-limits, waiting periods and admissibility.</p></div></div>
+  </section>
+
+  <section class="view" id="view-insuranceReturn">
+   <div class="pagehead"><div><div class="eyebrow">INSURANCE PREMIUM PLANNING</div><h1>Insurance premium maturity calculator</h1><p>Estimate the future value of regular premiums using an assumed interest rate.</p></div></div>
+   <div class="grid">
+    <div class="card span-6"><h2>Premium and policy details</h2><div class="formgrid">
+     <div class="field"><label>Premium amount (₹)</label><input id="irPremium" type="number" min="1" value="25000"></div>
+     <div class="field"><label>Premium payment frequency</label><select id="irFreq"><option value="12">Monthly</option><option value="1" selected>Yearly</option></select></div>
+     <div class="field"><label>Policy maturity period (years)</label><input id="irYears" type="number" min="1" max="100" value="20"></div>
+     <div class="field"><label>Assumed annual interest rate (%)</label><input id="irRate" type="number" min="0" max="100" step="0.1" value="6"></div>
+    </div><div class="btnrow"><button class="btn" onclick="calcInsuranceReturn()">Calculate maturity</button></div></div>
+    <div class="card span-6"><h2>Estimated maturity results</h2><div id="irOut" class="resultgrid"><div class="alert">Enter your premium, payment frequency, maturity period and assumed interest rate.</div></div></div>
+    <div class="card span-12"><h2>How to read this estimate</h2><p class="note">This is a mathematical projection that assumes each premium is invested at the entered annual rate, with interest compounded monthly or yearly according to the premium frequency. Premiums are assumed to be paid at the end of each period. It is not an insurer's guaranteed maturity benefit and does not include policy charges, taxes, bonuses, riders, withdrawals or insurance cover costs. Use the insurer's official benefit illustration to verify an actual policy.</p></div>
+   </div>
   </section>
 
   <section class="view" id="view-sip">
@@ -227,7 +242,7 @@ const num=id=>Number($(id).value);
 const inr=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
 const safe=(v,min=0)=>Number.isFinite(v)&&v>=min;
 let latest=null,history=JSON.parse(localStorage.getItem('finsmartHistory')||'[]'),sipChart=null,historyChart=null;
-function go(name){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$('view-'+name).classList.add('active');document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===name));$('topTitle').textContent=name==='fd'?'Fixed Deposit':name==='tax'?'Income Tax':name.charAt(0).toUpperCase()+name.slice(1);window.scrollTo({top:0,behavior:'smooth'});if(name==='reports')renderHistory();}
+function go(name){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$('view-'+name).classList.add('active');document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===name));$('topTitle').textContent=name==='fd'?'Fixed Deposit':name==='tax'?'Income Tax':name==='insuranceReturn'?'Premium Maturity':name.charAt(0).toUpperCase()+name.slice(1);window.scrollTo({top:0,behavior:'smooth'});if(name==='reports')renderHistory();}
 $('nav').addEventListener('click',e=>{let b=e.target.closest('button[data-view]');if(b)go(b.dataset.view)});
 function resultBox(label,value,primary=false){return `<div class="result ${primary?'primary':''}"><small>${label}</small><strong>${value}</strong></div>`}
 function showOut(id,items){$(id).innerHTML=items.map((x,i)=>resultBox(x[0],x[1],i===0)).join('')}
@@ -268,6 +283,15 @@ function calcHealth(){
 function drawChart(canvasId,labels,values,label){
  let canvas=$(canvasId);if(!canvas)return;let old=Chart.getChart(canvas);if(old)old.destroy();
  return new Chart(canvas,{type:'bar',data:{labels,datasets:[{label,data:values,borderWidth:1,borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true}},scales:{y:{beginAtZero:true}}}});
+}
+function calcInsuranceReturn(){
+ let premium=num('irPremium'),freq=num('irFreq'),years=num('irYears'),rate=num('irRate');
+ if(!safe(premium,1)||![1,12].includes(freq)||!Number.isInteger(years)||years<1||years>100||!safe(rate)||rate>100){alert('Enter a valid premium, frequency, maturity period and interest rate.');return}
+ let periods=years*freq,periodRate=Math.pow(1+rate/100,1/freq)-1;
+ let maturity=periodRate===0?premium*periods:premium*(Math.pow(1+periodRate,periods)-1)/periodRate;
+ let totalPremium=premium*periods,growth=maturity-totalPremium,annualPremium=premium*freq;
+ showOut('irOut',[['Estimated maturity value',inr(maturity)],['Total premiums paid',inr(totalPremium)],['Estimated interest / growth',inr(growth)],['Annualised premium',inr(annualPremium)],['Total payments',periods+' payments']]);
+ save('Insurance premium maturity',inr(maturity)+' estimated maturity',{premium,frequency:freq===12?'Monthly':'Yearly',annualPremium,years,annualInterestRate:rate,totalPayments:periods,totalPremium,maturityValue:maturity,estimatedGrowth:growth,assumption:'End-of-period premiums; rate converted to equivalent payment-period compounding'});
 }
 function calcSIP(){
  let a=num('sAmount'),rate=num('sRate'),years=num('sYears'),step=num('sStep');
